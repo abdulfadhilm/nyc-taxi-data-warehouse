@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: January 2024 calendar dimension.
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+      - name: date_day
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_taxi_zone
+    description: NYC taxi zone dimension.
+    columns:
+      - name: zone_key
+        data_tests:
+          - not_null
+          - unique
+      - name: location_id
+        data_tests:
+          - not_null
+          - unique
+      - name: zone_name
+        data_tests:
+          - not_null
+
+  - name: fact_taxi_trips
+    description: >
+      Curated fact table containing one row per analytically eligible
+      January 2024 NYC Yellow Taxi trip.
+    columns:
+      - name: trip_key
+        data_tests:
+          - not_null
+          - unique
+
+      - name: pickup_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: pickup_zone_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_taxi_zone')
+                field: zone_key
+
+      - name: dropoff_zone_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_taxi_zone')
+                field: zone_key
+
+      - name: total_amount
+        data_tests:
+          - not_null

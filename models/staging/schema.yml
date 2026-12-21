@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_taxi_trips
+    description: >
+      Standardized staging layer for all January 2024 NYC Yellow Taxi
+      source records. Original records are preserved and quality issues
+      are exposed through boolean flags.
+    columns:
+      - name: pickup_datetime
+        description: Original trip pickup timestamp.
+        data_tests:
+          - not_null
+
+      - name: dropoff_datetime
+        description: Original trip drop-off timestamp.
+        data_tests:
+          - not_null
+
+      - name: pickup_date
+        description: Calendar date derived from the pickup timestamp.
+        data_tests:
+          - not_null
+
+  - name: stg_taxi_zones
+    description: Standardized NYC taxi zone reference data.
+    columns:
+      - name: location_id
+        description: Unique taxi zone identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: borough
+        description: Taxi zone borough.
+
+      - name: zone_name
+        description: Taxi zone name.
+        data_tests:
+          - not_null

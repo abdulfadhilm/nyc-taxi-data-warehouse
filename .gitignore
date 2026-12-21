@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+profiles.yml
+**/profiles.yml
+*.json.key
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Local data
+*.duckdb
+*.duckdb.wal
+data/raw/*
+data/processed/*
+
+# Generated files
+*.tmp
+*.log
+reports/pipeline_runs.json
+reports/pipeline_runs.jsonl
+.DS_Store

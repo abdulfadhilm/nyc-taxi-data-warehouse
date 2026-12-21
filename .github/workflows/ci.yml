@@ -1,0 +1,73 @@
+name: NYC Taxi Data Warehouse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate data warehouse
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install project dependencies
+        shell: pwsh
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Download source data and configure dbt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $rawDirectory = Join-Path $env:GITHUB_WORKSPACE "data\raw"
+          New-Item -ItemType Directory -Path $rawDirectory -Force | Out-Null
+          Invoke-WebRequest -Uri "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet" -OutFile (Join-Path $rawDirectory "yellow_tripdata_2024-01.parquet")
+          Invoke-WebRequest -Uri "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv" -OutFile (Join-Path $rawDirectory "taxi_zone_lookup.csv")
+          $tripFile = Get-Item (Join-Path $rawDirectory "yellow_tripdata_2024-01.parquet")
+          $zoneFile = Get-Item (Join-Path $rawDirectory "taxi_zone_lookup.csv")
+          if ($tripFile.Length -lt 1000000) { throw "Trip dataset download is incomplete." }
+          if ($zoneFile.Length -lt 1000) { throw "Zone lookup download is incomplete." }
+          $profileDirectory = Join-Path $HOME ".dbt"
+          New-Item -ItemType Directory -Path $profileDirectory -Force | Out-Null
+          $databasePath = (Join-Path $env:GITHUB_WORKSPACE "data\warehouse.duckdb").Replace("\", "/")
+          $profileContent = @"
+          nyc_taxi_data_warehouse:
+            target: dev
+            outputs:
+              dev:
+                type: duckdb
+                path: "$databasePath"
+                schema: main
+                threads: 4
+          "@
+          $profilePath = Join-Path $profileDirectory "profiles.yml"
+          [System.IO.File]::WriteAllText($profilePath, $profileContent, (New-Object System.Text.UTF8Encoding($false)))
+
+      - name: Run complete data pipeline
+        shell: pwsh
+        run: python scripts/run_pipeline.py
+
+      - name: Run Python tests
+        shell: pwsh
+        run: python -m pytest -q
+
+      - name: Run Ruff lint
+        shell: pwsh
+        run: ruff check scripts tests
+
+      - name: Check Python formatting
+        shell: pwsh
+        run: ruff format --check scripts tests

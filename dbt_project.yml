@@ -1,0 +1,27 @@
+name: nyc_taxi_data_warehouse
+version: "1.0.0"
+config-version: 2
+
+profile: nyc_taxi_data_warehouse
+
+model-paths:
+  - models
+
+analysis-paths:
+  - analyses
+
+test-paths:
+  - tests
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  nyc_taxi_data_warehouse:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

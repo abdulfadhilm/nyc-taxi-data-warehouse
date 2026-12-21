@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: int_taxi_trips
+    description: >
+      Intermediate trip classification model. Retains every staged record
+      and documents whether it meets the defined analytical eligibility rules.
+    columns:
+      - name: is_analytically_eligible
+        description: Whether the trip qualifies for curated trip analytics.
+        data_tests:
+          - not_null
+
+      - name: pickup_date
+        description: Pickup calendar date.

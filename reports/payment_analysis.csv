@@ -1,0 +1,6 @@
+payment_type,payment_category,trip_count,total_fares,total_trip_amount,total_tips,average_trip_amount
+1,Credit card,2298339,42234170.59,64526469.3,9549576.4,28.08
+2,Cash,422731,7872068.2,10088579.94,62.86,23.87
+0,Unknown or unspecified,115195,2345958.38,3054905.66,212520.56,26.52
+4,Dispute,22759,449922.72,571936.35,87.89,25.13
+3,No charge,10561,181457.78,235405.12,52.93,22.29
